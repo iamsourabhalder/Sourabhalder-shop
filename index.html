@@ -1,1 +1,1436 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSC Agreement Format Generator - Offline Self-Contained</title>
+    <style>
+        /* CSS Reset & Base Variables */
+        *, *::before, *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        :root {
+            --primary: #4338ca;
+            --primary-hover: #3730a3;
+            --primary-light: #e0e7ff;
+            --success: #10b981;
+            --success-hover: #059669;
+            --danger: #dc2626;
+            --amber: #b45309;
+            --bg-body: #f3f4f6;
+            --bg-card: #ffffff;
+            --text-main: #1f2937;
+            --text-muted: #6b7280;
+            --border: #d1d5db;
+            --border-light: #e5e7eb;
+            --radius: 8px;
+            --shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            line-height: 1.5;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header */
+        header {
+            background-color: var(--primary);
+            color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 50;
+        }
+
+        .header-inner {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 0 16px;
+            height: 64px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .brand-icon {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px;
+            border-radius: var(--radius);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .brand h1 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .brand p {
+            font-size: 0.75rem;
+            color: #c7d2fe;
+            display: none;
+        }
+
+        @media (min-width: 640px) {
+            .brand h1 { font-size: 1.25rem; }
+            .brand p { display: block; }
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        /* Buttons */
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 7px 14px;
+            border-radius: var(--radius);
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            border: 1px solid transparent;
+            transition: background-color 0.15s ease, transform 0.1s ease;
+            text-decoration: none;
+        }
+
+        .btn:active { transform: scale(0.98); }
+
+        .btn-sample {
+            background-color: #4f46e5;
+            color: #ffffff;
+            border-color: #818cf8;
+        }
+        .btn-sample:hover { background-color: #6366f1; }
+
+        .btn-print {
+            background-color: var(--success);
+            color: #ffffff;
+        }
+        .btn-print:hover { background-color: var(--success-hover); }
+
+        .btn-ghost {
+            background: transparent;
+            color: var(--danger);
+            padding: 4px 8px;
+            font-size: 0.75rem;
+        }
+        .btn-ghost:hover { background: #fee2e2; }
+
+        .btn-copy {
+            background-color: #f3f4f6;
+            color: #374151;
+            border-color: #d1d5db;
+            font-size: 0.75rem;
+            padding: 6px 12px;
+        }
+        .btn-copy:hover { background-color: #e5e7eb; }
+
+        .hide-mobile { display: none; }
+        @media (min-width: 640px) { .hide-mobile { display: inline; } }
+
+        /* Main Layout */
+        main {
+            flex-grow: 1;
+            max-width: 1280px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 24px 16px;
+        }
+
+        .workspace {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+            align-items: flex-start;
+        }
+
+        @media (min-width: 1024px) {
+            .workspace { flex-direction: row; }
+            .form-panel { width: 42%; position: sticky; top: 88px; }
+            .preview-panel { width: 58%; }
+        }
+
+        /* Form Panel */
+        .form-panel {
+            width: 100%;
+            background: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow);
+            overflow: hidden;
+        }
+
+        .panel-header {
+            background: #f9fafb;
+            border-bottom: 1px solid var(--border-light);
+            padding: 14px 20px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .panel-header h2 {
+            font-size: 0.95rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        #agreementForm {
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+            max-height: calc(100vh - 170px);
+            overflow-y: auto;
+        }
+
+        .section-title {
+            font-size: 0.875rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .text-indigo { color: var(--primary); }
+        .text-emerald { color: #047857; }
+        .text-amber { color: var(--amber); }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 12px;
+        }
+
+        @media (min-width: 640px) {
+            .grid-2 { grid-template-columns: 1fr 1fr; }
+        }
+
+        .field {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            margin-bottom: 10px;
+        }
+        .field:last-child { margin-bottom: 0; }
+
+        label {
+            font-size: 0.72rem;
+            font-weight: 600;
+            color: #4b5563;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+            font-size: 0.875rem;
+            font-family: inherit;
+            color: var(--text-main);
+            background: #ffffff;
+            outline: none;
+            transition: border-color 0.15s ease, box-shadow 0.15s ease;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(67, 56, 202, 0.15);
+        }
+
+        hr {
+            border: none;
+            border-top: 1px solid var(--border-light);
+        }
+
+        /* Preview Panel */
+        .preview-panel {
+            width: 100%;
+        }
+
+        .preview-toolbar {
+            background: var(--bg-card);
+            border: 1px solid var(--border-light);
+            border-bottom: none;
+            border-radius: 12px 12px 0 0;
+            padding: 10px 16px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .live-badge {
+            font-size: 0.72rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* Legal Document Paper Styling (System Serif Stack) */
+        .document-paper {
+            font-family: Georgia, "Times New Roman", Times, serif;
+            background-color: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: 0 0 12px 12px;
+            box-shadow: var(--shadow-lg);
+            padding: 32px 24px;
+            min-height: 800px;
+            font-size: 0.95rem;
+            line-height: 1.8;
+            color: #111827;
+            text-align: justify;
+        }
+
+        @media (min-width: 640px) {
+            .document-paper { padding: 48px 52px; font-size: 1rem; }
+        }
+
+        .stamp-hint {
+            border: 2px dashed #d1d5db;
+            border-radius: var(--radius);
+            padding: 10px;
+            margin-bottom: 28px;
+            text-align: center;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            font-size: 0.75rem;
+            color: #9ca3af;
+        }
+
+        .doc-title {
+            text-align: center;
+            font-size: 1.4rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            text-decoration: underline;
+            text-underline-offset: 5px;
+            letter-spacing: 0.03em;
+            margin-bottom: 28px;
+            color: #111827;
+        }
+
+        .doc-p { margin-bottom: 16px; }
+        .indent { text-indent: 2.2rem; }
+
+        .party-box {
+            margin-bottom: 16px;
+            padding-left: 16px;
+            border-left: 4px solid #d1d5db;
+        }
+
+        .doc-and {
+            text-align: center;
+            font-weight: 700;
+            margin: 12px 0;
+            letter-spacing: 0.12em;
+        }
+
+        .clauses-title {
+            font-weight: 700;
+            text-transform: uppercase;
+            font-size: 0.95rem;
+            text-decoration: underline;
+            margin: 22px 0 12px 0;
+        }
+
+        .clauses-list {
+            padding-left: 24px;
+            margin-bottom: 28px;
+        }
+
+        .clauses-list li {
+            margin-bottom: 10px;
+        }
+
+        .hidden { display: none; }
+
+        /* Signature Block */
+        .signature-section {
+            margin-top: 48px;
+            page-break-inside: avoid;
+        }
+
+        .sig-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+            margin-bottom: 48px;
+        }
+
+        .sig-box {
+            text-align: center;
+        }
+
+        .sig-line {
+            height: 48px;
+            border-bottom: 1px solid #1f2937;
+            width: 82%;
+            margin: 0 auto 8px auto;
+        }
+
+        .sig-role {
+            font-weight: 700;
+            font-size: 0.85rem;
+        }
+
+        .sig-name {
+            font-size: 0.8rem;
+            color: #4b5563;
+        }
+
+        .witness-section {
+            padding-top: 16px;
+            border-top: 1px solid var(--border-light);
+        }
+
+        .witness-title {
+            font-weight: 700;
+            font-size: 0.78rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 20px;
+        }
+
+        .witness-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 24px;
+        }
+
+        /* Toast Notification */
+        #toast {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: #111827;
+            color: #ffffff;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.875rem;
+            font-weight: 500;
+            z-index: 100;
+            transform: translateY(80px);
+            opacity: 0;
+            transition: transform 0.25s ease, opacity 0.25s ease;
+            pointer-events: none;
+        }
+
+        #toast.show {
+            transform: translateY(0);
+            opacity: 1;
+        }
+
+        /* Inline SVG helper */
+        .icon {
+            width: 16px;
+            height: 16px;
+            stroke: currentColor;
+            fill: none;
+            stroke-width: 2;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            flex-shrink: 0;
+        }
+        .icon-lg { width: 22px; height: 22px; }
+
+        /* Print Media Styles */
+        @media print {
+            body {
+                background-color: #ffffff !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            main {
+                padding: 0 !important;
+                margin: 0 !important;
+                max-width: 100% !important;
+            }
+            .preview-panel {
+                width: 100% !important;
+            }
+            .document-paper {
+                box-shadow: none !important;
+                border: none !important;
+                border-radius: 0 !important;
+                padding: 16px 24px !important;
+                font-size: 12pt !important;
+                line-height: 1.65 !important;
+                min-height: auto !important;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 7px; height: 7px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+</head>
+<body>
+<b>Unofficial Form</b>
+    <!-- Navigation Header (Hidden on Print) -->
+    <header class="no-print">
+        <div class="header-inner">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg class="icon icon-lg" viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+                <div>
+                    <h1>CSC Agreement Generator</h1>
+                    <p>Offline Legal Rent &amp; Center Agreement Format Maker</p>
+                </div>
+            </div>
+            <div class="header-actions">
+                <button type="button" onclick="saveAgreementData()" class="btn btn-sample">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                    <span class="hide-mobile">Save Data</span>
+                </button>
+                <button type="button" onclick="fillSampleData()" class="btn btn-sample">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M15 4V2"/><path d="M15 16v-2"/><path d="M8 9h2"/><path d="M20 9h2"/><path d="M17.8 11.8 19 13"/><path d="M15 9h0"/><path d="M17.8 6.2 19 5"/><path d="m3 21 9-9"/><path d="M12.2 6.2 11 5"/></svg>
+                    <span class="hide-mobile">Sample Data</span>
+                </button>
+                <button type="button" onclick="printAgreement()" class="btn btn-print">
+                    <svg class="icon" viewBox="0 0 24 24"><polyline points="6 9 6 2 18 2 18 9"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><rect x="6" y="14" width="12" height="8"/></svg>
+                    <span>Print / Save PDF</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main>
+        <div class="workspace">
+            
+            <!-- Left Panel: Input Form (Hidden on Print) -->
+            <div class="no-print form-panel">
+                <div class="panel-header">
+                    <h2>
+                        <svg class="icon text-indigo" viewBox="0 0 24 24"><path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/></svg>
+                        Enter Agreement Details
+                    </h2>
+                    <button type="button" onclick="resetForm()" class="btn btn-ghost">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                        Reset
+                    </button>
+                </div>
+
+                <form id="agreementForm">
+                    <!-- Agreement Type & Date -->
+                    <div class="grid-2">
+                        <div class="field">
+                            <label for="agreementType">Agreement / Agent Type</label>
+                            <select id="agreementType" onchange="onAgreementTypeChange()">
+                                <option value="RENT AGREEMENT">Rent / Lease Agreement (General)</option>
+                                <option value="CSC CENTER AGREEMENT">CSC / Digital Seva Kendra (VLE)</option>
+                                <option value="BANK BC / CSP AGREEMENT">Bank BC / CSP Agent Agreement</option>
+                                <option value="AADHAAR SEVA KENDRA AGREEMENT">Aadhaar Seva Kendra (UCL/ASK)</option>
+                                <option value="PAN CARD CENTER AGREEMENT">PAN Card / NSDL / UTI Agent</option>
+                                <option value="INSURANCE POSP AGENT AGREEMENT">Insurance Agent / POSP Center</option>
+                                <option value="TRAVEL & IRCTC AGENT AGREEMENT">Travel / IRCTC / Ticket Agent</option>
+                                <option value="COURIER & LOGISTICS FRANCHISE">Courier / Logistics Franchise</option>
+                                <option value="VEHICLE SALE AGREEMENT">Vehicle Sale &amp; Purchase Agreement</option>
+                                <option value="MOBILE & COMPUTER REPAIR CENTER">Mobile / Laptop Repair &amp; Service Center</option>
+                                <option value="CYBER CAFE & DTP CENTER AGREEMENT">Cyber Cafe, DTP, Xerox &amp; Online Form</option>
+                                <option value="MEDICAL & PHARMACY SHOP AGREEMENT">Medical / Pharmacy / Diagnostic Center</option>
+                                <option value="COACHING & EDUCATION CENTER">Coaching / Tuition / Training Center</option>
+                                <option value="LOAN DSA & FINANCE AGENT">Loan DSA / Financial Service Agent</option>
+                                <option value="REAL ESTATE & PROPERTY BROKER">Real Estate / Property Broker Agreement</option>
+                                <option value="CENTER CONSENT LETTER">Center Consent Letter (NOC)</option>
+                                <option value="COMMERCIAL SHOP AGREEMENT">Commercial Shop / Office Lease</option>
+                                <option value="GENERAL SERVICE AGREEMENT">Other / General Service Agreement</option>
+                            </select>
+                        </div>
+                        <div class="field">
+                            <label for="agreementDate">Agreement Date</label>
+                            <input type="date" id="agreementDate">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="field">
+                            <label for="stampPaper">Stamp Paper Value</label>
+                            <select id="stampPaper">
+                                <option value="none">Plain Paper (No Stamp Space)</option>
+                                <option value="10">₹10 Non-Judicial Stamp Paper</option>
+                                <option value="20">₹20 Non-Judicial Stamp Paper</option>
+                                <option value="50">₹50 Non-Judicial Stamp Paper</option>
+                                <option value="100" selected>₹100 Non-Judicial Stamp Paper</option>
+                                <option value="500">₹500 Non-Judicial Stamp Paper</option>
+                                <option value="1000">₹1000 Non-Judicial Stamp Paper</option>
+                                <option value="estamp">e-Stamp Paper (GRN/Certificate)</option>
+                                <option value="custom">Custom Stamp Paper Value...</option>
+                            </select>
+                        </div>
+                        <div class="field" id="customStampWrap" style="display:none;">
+                            <label for="customStampValue">Custom Value (e.g. ₹25, ₹200)</label>
+                            <input type="text" id="customStampValue" placeholder="Enter custom value, e.g., 200">
+                            <div style="display:flex; flex-wrap:wrap; gap:4px; margin-top:4px;">
+                                <button type="button" onclick="setCustomStamp('25')" class="btn btn-copy" style="padding:2px 6px; font-size:0.7rem;">₹25</button>
+                                <button type="button" onclick="setCustomStamp('200')" class="btn btn-copy" style="padding:2px 6px; font-size:0.7rem;">₹200</button>
+                                <button type="button" onclick="setCustomStamp('750')" class="btn btn-copy" style="padding:2px 6px; font-size:0.7rem;">₹750</button>
+                                <button type="button" onclick="setCustomStamp('2000')" class="btn btn-copy" style="padding:2px 6px; font-size:0.7rem;">₹2000</button>
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="stampQty">No. of Stamp Papers (Multiply)</label>
+                            <input type="number" id="stampQty" value="1" min="1" max="100">
+                        </div>
+                        <div class="field">
+                            <label for="place">Execution City / Place</label>
+                            <input type="text" id="place" placeholder="e.g., Ranaghat, West Bengal">
+                        </div>
+                    </div>
+
+                    <div class="grid-2">
+                        <div class="field">
+                            <label for="stampImageUpload">Non-Judicial Stamp Image (Optional)</label>
+                            <input type="file" id="stampImageUpload" accept="image/*">
+                        </div>
+                        <div class="field" style="justify-content: flex-end;">
+                            <label style="display:flex; align-items:center; gap:6px; text-transform:none; cursor:pointer; padding-bottom:8px;">
+                                <input type="checkbox" id="showStampGraphic" checked style="width:auto;">
+                                Show Stamp Graphic in Preview
+                            </label>
+                        </div>
+                    </div>
+
+                    <div class="field">
+                        <label for="duration">Agreement Duration (Months)</label>
+                        <input type="number" id="duration" value="11" min="1" max="120">
+                    </div>
+
+                    <hr>
+
+                    <!-- First Party: Landlord / Owner -->
+                    <div>
+                        <h3 class="section-title text-indigo">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                            First Party (Owner / Landlord)
+                        </h3>
+                        <div class="field">
+                            <label for="ownerName">Full Name</label>
+                            <input type="text" id="ownerName" placeholder="e.g., Rajesh Kumar Das">
+                        </div>
+                        <div class="field">
+                            <label for="ownerFather">Father's / Husband's Name</label>
+                            <input type="text" id="ownerFather" placeholder="e.g., Late Sunil Kumar Das">
+                        </div>
+                        <div class="field">
+                            <label for="ownerAddress">Full Residential Address</label>
+                            <textarea id="ownerAddress" rows="2" placeholder="House No, Village/Street, Post, District, State, PIN"></textarea>
+                        </div>
+                        <div class="field">
+                            <label for="ownerPhotoUpload">First Party Photo (Optional)</label>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <input type="file" id="ownerPhotoUpload" accept="image/*">
+                                <button type="button" onclick="clearOwnerPhoto()" class="btn btn-ghost" title="Remove photo">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Second Party: Tenant / Agent / VLE -->
+                    <div>
+                        <h3 class="section-title text-emerald">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><polyline points="17 11 19 13 23 9"/></svg>
+                            Second Party (Tenant / Agent / VLE)
+                        </h3>
+                        <div class="field">
+                            <label for="vleName">Full Name</label>
+                            <input type="text" id="vleName" placeholder="e.g., Amit Kumar Mondal">
+                        </div>
+                        <div class="field">
+                            <label for="vleFather">Father's / Husband's Name</label>
+                            <input type="text" id="vleFather" placeholder="e.g., Subhash Chandra Mondal">
+                        </div>
+                        <div class="field">
+                            <label for="vleAddress">Permanent Address</label>
+                            <textarea id="vleAddress" rows="2" placeholder="Village/Street, Post, District, State, PIN"></textarea>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="cscId">Company / Bank / Center Name</label>
+                                <input type="text" id="cscId" placeholder="e.g., Digital Seva Kendra">
+                            </div>
+                            <div class="field">
+                                <label for="agentId">CSC / BC / Agent ID (Optional)</label>
+                                <input type="text" id="agentId" placeholder="e.g., 123456789012">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="customerPhotoUpload">Second Party / Agent Photo (Optional)</label>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <input type="file" id="customerPhotoUpload" accept="image/*">
+                                <button type="button" onclick="clearCustomerPhoto()" class="btn btn-ghost" title="Remove photo">Remove</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Shop / Property & Rent Details -->
+                    <div>
+                        <h3 class="section-title text-indigo">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                            Shop / Center Premises Details
+                        </h3>
+                        <div class="field">
+                            <label for="shopAddress">Shop / Center Address</label>
+                            <textarea id="shopAddress" rows="2" placeholder="Shop No, Market/Road, Post, District, PIN"></textarea>
+                        </div>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="shopArea">Area (sq. ft.)</label>
+                                <input type="text" id="shopArea" placeholder="e.g., 200 sq. ft.">
+                            </div>
+                            <div class="field">
+                                <label for="rentAmount">Monthly Rent (Rs.)</label>
+                                <input type="number" id="rentAmount" value="3000" min="0">
+                            </div>
+                        </div>
+                        <div class="field">
+                            <label for="depositAmount">Security Deposit (Rs.)</label>
+                            <input type="number" id="depositAmount" value="10000" min="0">
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Evidence / Supporting Documents -->
+                    <div>
+                        <h3 class="section-title text-amber">
+                            <svg class="icon" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                            Evidence / Supporting Documents (Optional)
+                        </h3>
+                        <div class="field">
+                            <label for="evidenceUpload">Upload ID / Shop / Proof Images (Multiple allowed)</label>
+                            <div style="display:flex; gap:6px; align-items:center;">
+                                <input type="file" id="evidenceUpload" accept="image/*" multiple>
+                                <button type="button" onclick="clearEvidenceImages()" class="btn btn-ghost" title="Clear all">Clear</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr>
+
+                    <!-- Witnesses -->
+                    <div>
+                        <h3 class="section-title">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+                            Witnesses (Optional)
+                        </h3>
+                        <div class="grid-2">
+                            <div class="field">
+                                <label for="witness1">Witness 1 Name</label>
+                                <input type="text" id="witness1" placeholder="e.g., Bikash Roy">
+                            </div>
+                            <div class="field">
+                                <label for="witness2">Witness 2 Name</label>
+                                <input type="text" id="witness2" placeholder="e.g., Pranab Ghosh">
+                            </div>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Right Panel: Live Document Preview -->
+            <div class="preview-panel">
+                <div class="preview-toolbar no-print">
+                    <div class="live-badge">
+                        <span class="dot"></span>
+                        Live Agreement Preview
+                    </div>
+                    <button type="button" onclick="copyAgreementText()" class="btn btn-copy">
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                        Copy Text
+                    </button>
+                </div>
+
+                <div class="document-paper" id="printableDocument">
+                    <div id="stampSpaceBox" style="text-align:center; margin-bottom:24px; padding:16px; border:1px dashed #d1d5db; border-radius:6px;">
+                        <img id="uploadedStampImg" alt="Non-Judicial Stamp Paper" data-has-image="false" style="display:none; max-width:100%; max-height:260px; margin:0 auto 8px auto; object-fit:contain; border-radius:4px;">
+                        <div id="defaultStampGraphic" style="border:2px solid #9ca3af; background:#f9fafb; padding:12px; border-radius:6px; margin-bottom:6px;">
+                            <div style="font-size:0.7rem; font-weight:700; letter-spacing:0.12em; color:#374151; text-transform:uppercase;">Non-Judicial Stamp Paper</div>
+                            <div id="stampGraphicValue" contenteditable="true" title="Click to edit Stamp Paper value directly" oninput="syncInlineStampEdit(this.textContent)" style="font-size:1.35rem; font-weight:800; color:#1f2937; margin:4px auto; display:inline-block; min-width:90px; padding:2px 10px; border-bottom:1px dashed #9ca3af; outline:none; cursor:text;">₹100</div>
+                            <div id="stampMulSummary" style="font-size:0.72rem; font-weight:600; color:#4338ca; display:none;"></div>
+                            <div style="font-size:0.65rem; color:#6b7280;">INDIA NON JUDICIAL • CLICK VALUE TO EDIT</div>
+                        </div>
+                        <div id="multipleStampGrid" style="display:none; grid-template-columns:repeat(auto-fit, minmax(120px, 1fr)); gap:8px; margin-top:8px; margin-bottom:8px;"></div>
+                        <span id="stampHintText">Leave top space blank for <strong id="stampLabelText">₹100 Non-Judicial Stamp Paper</strong></span>
+                    </div>
+
+                    <h2 id="prev_title" class="doc-title">RENT AGREEMENT</h2>
+
+                    <div id="bothPartiesPhotoRow" style="display:none; justify-content:space-between; align-items:flex-start; gap:16px; margin-bottom:16px;">
+                        <div id="ownerPhotoBox" style="display:none; border:1px solid #374151; padding:4px; background:#ffffff; text-align:center; width:108px;">
+                            <img id="prev_ownerPhoto" alt="First Party Photo" style="width:98px; height:120px; object-fit:cover; display:block;">
+                            <span style="display:block; font-family:-apple-system, sans-serif; font-size:0.6rem; color:#4b5563; margin-top:2px; font-weight:600;">FIRST PARTY</span>
+                        </div>
+                        <div id="customerPhotoBox" style="display:none; margin-left:auto; border:1px solid #374151; padding:4px; background:#ffffff; text-align:center; width:108px;">
+                            <img id="prev_customerPhoto" alt="Second Party Photo" style="width:98px; height:120px; object-fit:cover; display:block;">
+                            <span style="display:block; font-family:-apple-system, sans-serif; font-size:0.6rem; color:#4b5563; margin-top:2px; font-weight:600;">SECOND PARTY</span>
+                        </div>
+                    </div>
+
+                    <p class="doc-p indent">
+                        This <strong id="prev_type_inline">Rent Agreement</strong> is made and executed at <strong id="prev_place">[Place/City]</strong> on this <strong id="prev_date">[Date]</strong>, by and between:
+                    </p>
+
+                    <p class="party-box">
+                        <strong>Sri/Smt. <span id="prev_ownerName">[Landlord Name]</span></strong>, S/o, D/o, W/o <strong id="prev_ownerFather">[Father's/Husband's Name]</strong>, residing at <strong id="prev_ownerAddress">[Owner Full Address]</strong>, hereinafter referred to as the <strong>"FIRST PARTY / LANDLORD"</strong> (which expression shall, unless repugnant to the context or meaning thereof, mean and include his/her legal heirs, executors, administrators, and assigns) of the <strong>ONE PART</strong>.
+                    </p>
+
+                    <p class="doc-and">AND</p>
+
+                    <p class="party-box">
+                        <strong>Sri/Smt. <span id="prev_vleName">[Tenant / VLE Name]</span></strong>, S/o, D/o, W/o <strong id="prev_vleFather">[Father's/Husband's Name]</strong>, residing at <strong id="prev_vleAddress">[VLE Permanent Address]</strong><span id="prev_cscIdWrap" class="hidden">, authorized representative/agent of <strong id="prev_cscId"></strong></span><span id="prev_agentIdWrap" class="hidden"> (ID: <strong id="prev_agentId"></strong>)</span>, hereinafter referred to as the <strong>"SECOND PARTY / TENANT (AGENT)"</strong> (which expression shall, unless repugnant to the context or meaning thereof, mean and include his/her legal heirs, executors, administrators, and assigns) of the <strong>OTHER PART</strong>.
+                    </p>
+
+                    <p class="doc-p indent">
+                        <strong>WHEREAS</strong> the First Party is the absolute and lawful owner of the commercial premises/shop situated at <strong id="prev_shopAddress">[Center/Shop Address]</strong> measuring approximately <strong id="prev_shopArea">[Area]</strong> (hereinafter referred to as the <strong>"Demised Premises"</strong>).
+                    </p>
+
+                    <p class="doc-p indent">
+                        <strong>AND WHEREAS</strong> the Second Party has approached the First Party to let out the said Demised Premises strictly for the purpose of running a <strong id="prev_purposeText">Common Service Centre (CSC) / Digital Seva Kendra and allied online/IT services</strong>, and the First Party has agreed to let out the same for a period of <strong id="prev_duration">11</strong> months on the terms and conditions mutually agreed upon below.
+                    </p>
+
+                    <h3 class="clauses-title">NOW THIS AGREEMENT WITNESSETH AS UNDER:</h3>
+                    <ol class="clauses-list">
+                        <li>
+                            <strong>Purpose of Use:</strong> That the Second Party shall use the Demised Premises exclusively for operating a <strong id="prev_clausePurpose">Common Service Centre (CSC) / Digital Seva Kendra</strong> and allied digital/authorized agency services. The premises shall not be used for any illegal or hazardous activities.
+                        </li>
+                        <li>
+                            <strong>Monthly Rent:</strong> That the Second Party shall pay a monthly rent of <strong>Rs. <span id="prev_rentAmount">0</span>/-</strong> payable in advance on or before the 5th day of every English calendar month.
+                        </li>
+                        <li>
+                            <strong>Security Deposit:</strong> That the Second Party has paid an interest-free refundable security deposit of <strong>Rs. <span id="prev_depositAmount">0</span>/-</strong> to the First Party, which shall be refunded at the time of handing over vacant and peaceful possession of the Demised Premises after deducting any unpaid electricity bills or damages.
+                        </li>
+                        <li>
+                            <strong>Electricity &amp; Utility Bills:</strong> That the electricity charges and internet/broadband bills as per actual consumption/meter reading during the tenancy period shall be borne and paid regularly by the Second Party.
+                        </li>
+                        <li>
+                            <strong>Sub-letting:</strong> That the Second Party shall not sub-let, assign, or part with possession of the Demised Premises or any part thereof to any third party without the prior written consent of the First Party.
+                        </li>
+                        <li>
+                            <strong>Maintenance:</strong> That the Second Party shall keep the premises in good tenantable condition and shall not make any permanent structural alterations without the prior written permission of the First Party.
+                        </li>
+                        <li>
+                            <strong>Termination Notice:</strong> That either party can terminate this agreement by giving one (1) month's prior written notice to the other party.
+                        </li>
+                    </ol>
+
+                    <p class="doc-p indent">
+                        <strong>IN WITNESS WHEREOF</strong>, both the parties have signed this agreement on the day, month, and year first above written in the presence of the following witnesses.
+                    </p>
+
+                    <div class="signature-section">
+                        <div class="sig-grid">
+                            <div class="sig-box">
+                                <div class="sig-line"></div>
+                                <p class="sig-role">FIRST PARTY (LANDLORD)</p>
+                                <p class="sig-name" id="sig_ownerName">[Landlord Name]</p>
+                            </div>
+                            <div class="sig-box">
+                                <div class="sig-line"></div>
+                                <p class="sig-role">SECOND PARTY (TENANT / VLE)</p>
+                                <p class="sig-name" id="sig_vleName">[VLE Name]</p>
+                            </div>
+                        </div>
+
+                        <div class="witness-section">
+                            <p class="witness-title">WITNESSES:</p>
+                            <div class="witness-grid">
+                                <div>
+                                    <p style="font-size: 0.85rem; margin-bottom: 18px;">1. Signature: ____________________</p>
+                                    <p style="font-size: 0.8rem;">Name: <strong id="prev_witness1">____________________</strong></p>
+                                </div>
+                                <div>
+                                    <p style="font-size: 0.85rem; margin-bottom: 18px;">2. Signature: ____________________</p>
+                                    <p style="font-size: 0.8rem;">Name: <strong id="prev_witness2">____________________</strong></p>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div id="evidencePreviewSection" style="display:none; margin-top:28px; padding-top:16px; border-top:1px solid #e5e7eb; page-break-inside:avoid;">
+                            <p class="witness-title">ATTACHED EVIDENCE / SUPPORTING DOCUMENTS:</p>
+                            <div id="evidenceGallery" style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px;"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Bottom Save Bar (Hidden on Print) -->
+        <div class="no-print" style="margin-top:20px; display:flex; justify-content:center;">
+            <button type="button" onclick="saveAgreementData()" class="btn btn-print" style="padding:12px 28px; font-size:0.95rem;">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+                Save &amp; Fill Live Form Preview
+            </button>
+        </div>
+    </main>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast" class="no-print">
+        <span id="toastMessage">Action completed</span>
+    </div>
+
+    <script>
+        // Set default date to today on load
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            document.getElementById('agreementDate').value = today;
+            loadSavedAgreementData();
+            updatePreview();
+        });
+
+        // Show toast notification message
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            const toastMsg = document.getElementById('toastMessage');
+            if (!toast || !toastMsg) return;
+            toastMsg.textContent = message;
+            toast.classList.add('show');
+            setTimeout(() => toast.classList.remove('show'), 2500);
+        }
+
+        // Save form fields to localStorage and refresh live preview
+        function saveAgreementData() {
+            const fieldIds = [
+                'agreementType', 'agreementDate', 'stampPaper', 'customStampValue',
+                'place', 'duration', 'ownerName', 'ownerFather', 'ownerAddress',
+                'vleName', 'vleFather', 'vleAddress', 'cscId', 'agentId',
+                'shopAddress', 'shopArea', 'rentAmount', 'depositAmount',
+                'witness1', 'witness2'
+            ];
+            const data = {};
+            fieldIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) data[id] = el.value;
+            });
+            try {
+                localStorage.setItem('csc_agreement_saved_data', JSON.stringify(data));
+            } catch (e) {
+                // Ignore storage quota errors
+            }
+            updatePreview();
+            showToast('Agreement saved & live form updated!');
+            const previewEl = document.querySelector('.preview-panel');
+            if (previewEl && window.innerWidth < 1024) {
+                previewEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // Load previously saved form fields if available
+        function loadSavedAgreementData() {
+            try {
+                const raw = localStorage.getItem('csc_agreement_saved_data');
+                if (!raw) return;
+                const data = JSON.parse(raw);
+                Object.keys(data).forEach(id => {
+                    const el = document.getElementById(id);
+                    if (el && data[id] !== undefined) el.value = data[id];
+                });
+            } catch (e) {
+                // Ignore parse errors
+            }
+        }
+
+        // Attach event listeners for live updates
+        const form = document.getElementById('agreementForm');
+        form.addEventListener('input', updatePreview);
+        form.addEventListener('change', updatePreview);
+
+        // Format date to readable string (e.g., 25 December 2026)
+        function formatDate(dateString) {
+            if (!dateString) return '[Date]';
+            const options = { day: 'numeric', month: 'long', year: 'numeric' };
+            return new Date(dateString).toLocaleDateString('en-IN', options);
+        }
+
+        // Sync form inputs to live document preview
+        function updatePreview() {
+            const type = document.getElementById('agreementType').value;
+            const stampVal = document.getElementById('stampPaper').value;
+            const stampQtyEl = document.getElementById('stampQty');
+            const stampQty = Math.max(1, parseInt(stampQtyEl ? stampQtyEl.value : '1', 10) || 1);
+            const formattedDate = formatDate(document.getElementById('agreementDate').value);
+            const place = document.getElementById('place').value.trim() || '[Place/City]';
+            const duration = document.getElementById('duration').value || '11';
+
+            const ownerName = document.getElementById('ownerName').value.trim() || '[Landlord Name]';
+            const ownerFather = document.getElementById('ownerFather').value.trim() || "[Father's/Husband's Name]";
+            const ownerAddress = document.getElementById('ownerAddress').value.trim() || '[Owner Full Address]';
+
+            const vleName = document.getElementById('vleName').value.trim() || '[Tenant / Agent Name]';
+            const vleFather = document.getElementById('vleFather').value.trim() || "[Father's/Husband's Name]";
+            const vleAddress = document.getElementById('vleAddress').value.trim() || '[Agent Permanent Address]';
+            const cscId = document.getElementById('cscId').value.trim();
+            const agentId = document.getElementById('agentId').value.trim();
+
+            const shopAddress = document.getElementById('shopAddress').value.trim() || '[Center/Shop Address]';
+            const shopArea = document.getElementById('shopArea').value.trim() || '[Area]';
+            const rentAmount = document.getElementById('rentAmount').value || '0';
+            const depositAmount = document.getElementById('depositAmount').value || '0';
+
+            const witness1 = document.getElementById('witness1').value.trim() || '____________________';
+            const witness2 = document.getElementById('witness2').value.trim() || '____________________';
+
+            // Update Stamp Paper Space dynamically
+            const stampBox = document.getElementById('stampSpaceBox');
+            const stampLabel = document.getElementById('stampLabelText');
+            const stampGraphicValue = document.getElementById('stampGraphicValue');
+            const stampMulSummary = document.getElementById('stampMulSummary');
+            const defaultStampGraphic = document.getElementById('defaultStampGraphic');
+            const uploadedStampImg = document.getElementById('uploadedStampImg');
+            const showStampGraphicEl = document.getElementById('showStampGraphic');
+            const showStampGraphic = showStampGraphicEl ? showStampGraphicEl.checked : true;
+            const customStampWrap = document.getElementById('customStampWrap');
+            const customStampInputEl = document.getElementById('customStampValue');
+            const customStampInput = customStampInputEl ? customStampInputEl.value.trim() : '';
+
+            if (customStampWrap) {
+                customStampWrap.style.display = (stampVal === 'custom') ? 'flex' : 'none';
+            }
+
+            if (stampBox && stampLabel && stampGraphicValue && defaultStampGraphic && uploadedStampImg) {
+                if (stampVal === 'none') {
+                    stampBox.style.display = 'none';
+                } else {
+                    stampBox.style.display = 'block';
+                    const labelMap = {
+                        '10': '₹10 Non-Judicial Stamp Paper',
+                        '20': '₹20 Non-Judicial Stamp Paper',
+                        '50': '₹50 Non-Judicial Stamp Paper',
+                        '100': '₹100 Non-Judicial Stamp Paper',
+                        '500': '₹500 Non-Judicial Stamp Paper',
+                        '1000': '₹1000 Non-Judicial Stamp Paper',
+                        'estamp': 'e-Stamp Paper (GRN / Certificate Area)',
+                        'custom': (customStampInput ? (customStampInput.startsWith('₹') ? customStampInput : '₹' + customStampInput) : 'Custom') + ' Non-Judicial Stamp Paper'
+                    };
+                    stampLabel.textContent = labelMap[stampVal] || 'Non-Judicial Stamp Paper';
+                    if (stampVal === 'estamp') {
+                        if (document.activeElement !== stampGraphicValue) stampGraphicValue.textContent = 'e-STAMP';
+                        if (stampMulSummary) stampMulSummary.style.display = 'none';
+                    } else if (stampVal === 'custom') {
+                        const rawCustom = customStampInput.replace(/[^\d.]/g, '');
+                        const numVal = parseFloat(rawCustom);
+                        if (document.activeElement !== stampGraphicValue) {
+                            stampGraphicValue.textContent = customStampInput ? (customStampInput.startsWith('₹') ? customStampInput : '₹' + customStampInput) : 'CUSTOM';
+                        }
+                        if (stampMulSummary) {
+                            if (!isNaN(numVal) && stampQty > 1) {
+                                stampMulSummary.textContent = `Rs. ${numVal} × ${stampQty} = Rs. ${numVal * stampQty}`;
+                                stampMulSummary.style.display = 'block';
+                            } else {
+                                stampMulSummary.style.display = 'none';
+                            }
+                        }
+                    } else {
+                        const numVal = parseFloat(stampVal);
+                        if (document.activeElement !== stampGraphicValue) {
+                            stampGraphicValue.textContent = '₹' + stampVal;
+                        }
+                        if (stampMulSummary) {
+                            if (!isNaN(numVal) && stampQty > 1) {
+                                stampMulSummary.textContent = `Rs. ${numVal} × ${stampQty} = Rs. ${numVal * stampQty}`;
+                                stampMulSummary.style.display = 'block';
+                            } else {
+                                stampMulSummary.style.display = 'none';
+                            }
+                        }
+                    }
+
+                    const hasUploaded = uploadedStampImg.dataset.hasImage === 'true';
+                    const multipleStampGrid = document.getElementById('multipleStampGrid');
+                    if (showStampGraphic) {
+                        if (hasUploaded) {
+                            uploadedStampImg.style.display = 'block';
+                            defaultStampGraphic.style.display = 'none';
+                            if (multipleStampGrid) multipleStampGrid.style.display = 'none';
+                        } else {
+                            uploadedStampImg.style.display = 'none';
+                            defaultStampGraphic.style.display = 'block';
+                            if (multipleStampGrid) {
+                                if (stampQty > 1) {
+                                    multipleStampGrid.innerHTML = '';
+                                    const maxShow = Math.min(stampQty, 12);
+                                    const unitText = (stampVal === 'estamp')
+                                        ? 'e-STAMP'
+                                        : (stampVal === 'custom'
+                                            ? (customStampInput ? (customStampInput.startsWith('₹') ? customStampInput : '₹' + customStampInput) : 'CUSTOM')
+                                            : '₹' + stampVal);
+                                    for (let i = 1; i <= maxShow; i++) {
+                                        const card = document.createElement('div');
+                                        card.style.cssText = 'border:1.5px solid #9ca3af; background:#f9fafb; padding:6px 4px; border-radius:5px; text-align:center;';
+                                        card.innerHTML = `<div style="font-size:0.55rem; font-weight:700; color:#4b5563;">STAMP #${i}</div><div style="font-size:0.95rem; font-weight:800; color:#1f2937;">${unitText}</div><div style="font-size:0.5rem; color:#6b7280;">NON-JUDICIAL</div>`;
+                                        multipleStampGrid.appendChild(card);
+                                    }
+                                    multipleStampGrid.style.display = 'grid';
+                                } else {
+                                    multipleStampGrid.style.display = 'none';
+                                    multipleStampGrid.innerHTML = '';
+                                }
+                            }
+                        }
+                        stampBox.style.paddingTop = '16px';
+                        stampBox.style.paddingBottom = '16px';
+                    } else {
+                        uploadedStampImg.style.display = 'none';
+                        defaultStampGraphic.style.display = 'none';
+                        if (multipleStampGrid) multipleStampGrid.style.display = 'none';
+                        stampBox.style.paddingTop = (stampVal === 'estamp') ? '90px' : '110px';
+                        stampBox.style.paddingBottom = '20px';
+                    }
+                }
+            }
+
+            // Dynamic purpose text based on selected Agent/Agreement type
+            const purposeMap = {
+                'RENT AGREEMENT': 'commercial shop / office and allied lawful business services',
+                'CSC CENTER AGREEMENT': 'Common Service Centre (CSC) / Digital Seva Kendra and allied online/IT services',
+                'BANK BC / CSP AGREEMENT': 'Bank Business Correspondent (BC) / Customer Service Point (CSP) and banking services',
+                'AADHAAR SEVA KENDRA AGREEMENT': 'Aadhaar Seva Kendra (ASK / UCL) and citizen e-Governance services',
+                'PAN CARD CENTER AGREEMENT': 'PAN Card Facilitation Centre (NSDL / UTIITSL) and taxation documentation services',
+                'INSURANCE POSP AGENT AGREEMENT': 'Insurance Point of Sales Person (POSP) office and financial advisory services',
+                'TRAVEL & IRCTC AGENT AGREEMENT': 'Travel Agency, IRCTC Authorised Ticket Booking & Tourism services',
+                'COURIER & LOGISTICS FRANCHISE': 'Courier Booking, Parcel Dispatch & Logistics Franchise operations',
+                'VEHICLE SALE AGREEMENT': 'lawful sale, purchase, and transfer of a motor vehicle between Seller and Buyer',
+                'MOBILE & COMPUTER REPAIR CENTER': 'Mobile, Laptop, Computer Repairing, Software & Accessories Service Center',
+                'CYBER CAFE & DTP CENTER AGREEMENT': 'Cyber Cafe, DTP, Xerox, Printing, Lamination & Online Form Fill-up Services',
+                'MEDICAL & PHARMACY SHOP AGREEMENT': 'Medical Store, Pharmacy Retail, and Diagnostic Collection Center operations',
+                'COACHING & EDUCATION CENTER': 'Coaching Institute, Tuition Classes, and Skill Development Training Center',
+                'LOAN DSA & FINANCE AGENT': 'Loan Direct Selling Agent (DSA) and authorized financial facilitation services',
+                'REAL ESTATE & PROPERTY BROKER': 'Real Estate Consultancy, Property Brokerage & Documentation services',
+                'CENTER CONSENT LETTER': 'authorized service center / agency operations',
+                'COMMERCIAL SHOP AGREEMENT': 'general commercial retail/wholesale business and office operations',
+                'GENERAL SERVICE AGREEMENT': 'authorized commercial, technical, or professional service operations'
+            };
+            const purposeText = purposeMap[type] || 'authorized business and agency services';
+
+            document.getElementById('prev_title').textContent = type;
+            document.getElementById('prev_type_inline').textContent = type.toLowerCase().replace(/\b\w/g, c => c.toUpperCase());
+            const purposeEl = document.getElementById('prev_purposeText');
+            if (purposeEl) purposeEl.textContent = purposeText;
+            const clausePurposeEl = document.getElementById('prev_clausePurpose');
+            if (clausePurposeEl) clausePurposeEl.textContent = purposeText;
+            document.getElementById('prev_place').textContent = place;
+            document.getElementById('prev_date').textContent = formattedDate;
+            document.getElementById('prev_duration').textContent = duration;
+
+            document.getElementById('prev_ownerName').textContent = ownerName;
+            document.getElementById('prev_ownerFather').textContent = ownerFather;
+            document.getElementById('prev_ownerAddress').textContent = ownerAddress;
+            document.getElementById('sig_ownerName').textContent = ownerName;
+
+            document.getElementById('prev_vleName').textContent = vleName;
+            document.getElementById('prev_vleFather').textContent = vleFather;
+            document.getElementById('prev_vleAddress').textContent = vleAddress;
+            document.getElementById('sig_vleName').textContent = vleName;
+
+            const cscWrap = document.getElementById('prev_cscIdWrap');
+            if (cscId) {
+                document.getElementById('prev_cscId').textContent = cscId;
+                cscWrap.classList.remove('hidden');
+            } else {
+                cscWrap.classList.add('hidden');
+            }
+
+            const agentWrap = document.getElementById('prev_agentIdWrap');
+            if (agentId) {
+                document.getElementById('prev_agentId').textContent = agentId;
+                agentWrap.classList.remove('hidden');
+            } else {
+                agentWrap.classList.add('hidden');
+            }
+
+            document.getElementById('prev_shopAddress').textContent = shopAddress;
+            document.getElementById('prev_shopArea').textContent = shopArea;
+            document.getElementById('prev_rentAmount').textContent = rentAmount;
+            document.getElementById('prev_depositAmount').textContent = depositAmount;
+            document.getElementById('prev_witness1').textContent = witness1;
+            document.getElementById('prev_witness2').textContent = witness2;
+        }
+
+        // Handle Non-Judicial Stamp Paper image upload
+        document.getElementById('stampImageUpload').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const img = document.getElementById('uploadedStampImg');
+            if (!file) {
+                img.dataset.hasImage = 'false';
+                img.removeAttribute('src');
+                updatePreview();
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                img.src = evt.target.result;
+                img.dataset.hasImage = 'true';
+                updatePreview();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Print / Save PDF
+        function printAgreement() {
+            window.print();
+        }
+
+        // Copy Agreement Text to Clipboard
+        function copyAgreementText() {
+            const doc = document.getElementById('printableDocument');
+            if (!doc) return;
+            const range = document.createRange();
+            range.selectNodeContents(doc);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+            try {
+                document.execCommand('copy');
+                showToast('Agreement text copied to clipboard!');
+            } catch (err) {
+                showToast('Unable to copy text.');
+            }
+            sel.removeAllRanges();
+        }
+
+        // Fill Realistic Sample Data
+        function fillSampleData() {
+            document.getElementById('agreementType').value = 'CSC CENTER AGREEMENT';
+            document.getElementById('stampPaper').value = '100';
+            document.getElementById('stampQty').value = '1';
+            document.getElementById('place').value = 'Ranaghat, West Bengal';
+            document.getElementById('duration').value = '11';
+            document.getElementById('ownerName').value = 'Rajesh Kumar Das';
+            document.getElementById('ownerFather').value = 'Late Sunil Kumar Das';
+            document.getElementById('ownerAddress').value = 'Station Road, Ward No. 12, Ranaghat, Nadia, West Bengal - 741201';
+            document.getElementById('vleName').value = 'Amit Kumar Mondal';
+            document.getElementById('vleFather').value = 'Subhash Chandra Mondal';
+            document.getElementById('vleAddress').value = 'College Para, Post & PS Ranaghat, Nadia, West Bengal - 741201';
+            document.getElementById('cscId').value = 'Digital Seva Kendra';
+            document.getElementById('agentId').value = '123456789012';
+            document.getElementById('shopAddress').value = 'Shop No. 4, Ground Floor, Netaji Subhas Market, Ranaghat, Nadia - 741201';
+            document.getElementById('shopArea').value = '200 sq. ft.';
+            document.getElementById('rentAmount').value = '3500';
+            document.getElementById('depositAmount').value = '10000';
+            document.getElementById('witness1').value = 'Bikash Roy';
+            document.getElementById('witness2').value = 'Pranab Ghosh';
+            updatePreview();
+            showToast('Sample data loaded!');
+        }
+
+        // Reset Form
+        function resetForm() {
+            document.getElementById('agreementForm').reset();
+            document.getElementById('agreementDate').value = new Date().toISOString().split('T')[0];
+            clearOwnerPhoto();
+            clearCustomerPhoto();
+            clearEvidenceImages();
+            const stampImg = document.getElementById('uploadedStampImg');
+            stampImg.dataset.hasImage = 'false';
+            stampImg.removeAttribute('src');
+            try { localStorage.removeItem('csc_agreement_saved_data'); } catch (e) {}
+            updatePreview();
+            showToast('Form has been reset.');
+        }
+
+        // Immediately show & scroll to the agreement paper when Agreement Type is chosen
+        function onAgreementTypeChange() {
+            updatePreview();
+            const type = document.getElementById('agreementType').value;
+            showToast('Showing: ' + type);
+            const paper = document.querySelector('.document-paper');
+            if (paper) {
+                paper.style.display = 'block';
+                if (window.innerWidth < 1024) {
+                    paper.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                }
+            }
+        }
+        // Handle First Party / Owner Photo upload
+        function updatePhotoRowVisibility() {
+            const ownerVisible = document.getElementById('ownerPhotoBox').style.display !== 'none';
+            const customerVisible = document.getElementById('customerPhotoBox').style.display !== 'none';
+            document.getElementById('bothPartiesPhotoRow').style.display = (ownerVisible || customerVisible) ? 'flex' : 'none';
+        }
+
+        document.getElementById('ownerPhotoUpload').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const box = document.getElementById('ownerPhotoBox');
+            const img = document.getElementById('prev_ownerPhoto');
+            if (!file) {
+                box.style.display = 'none';
+                img.removeAttribute('src');
+                updatePhotoRowVisibility();
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                img.src = evt.target.result;
+                box.style.display = 'block';
+                updatePhotoRowVisibility();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Clear uploaded first party photo
+        function clearOwnerPhoto() {
+            const input = document.getElementById('ownerPhotoUpload');
+            const box = document.getElementById('ownerPhotoBox');
+            const img = document.getElementById('prev_ownerPhoto');
+            input.value = '';
+            img.removeAttribute('src');
+            box.style.display = 'none';
+            updatePhotoRowVisibility();
+        }
+
+        // Handle Customer / Agent Photo upload
+        document.getElementById('customerPhotoUpload').addEventListener('change', function (e) {
+            const file = e.target.files[0];
+            const box = document.getElementById('customerPhotoBox');
+            const img = document.getElementById('prev_customerPhoto');
+            if (!file) {
+                box.style.display = 'none';
+                img.removeAttribute('src');
+                updatePhotoRowVisibility();
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = function (evt) {
+                img.src = evt.target.result;
+                box.style.display = 'block';
+                updatePhotoRowVisibility();
+            };
+            reader.readAsDataURL(file);
+        });
+
+        // Clear uploaded customer photo
+        function clearCustomerPhoto() {
+            const input = document.getElementById('customerPhotoUpload');
+            const box = document.getElementById('customerPhotoBox');
+            const img = document.getElementById('prev_customerPhoto');
+            input.value = '';
+            img.removeAttribute('src');
+            box.style.display = 'none';
+            updatePhotoRowVisibility();
+        }
+
+        // Handle Evidence / Supporting Documents upload (multiple images)
+        document.getElementById('evidenceUpload').addEventListener('change', function (e) {
+            const files = Array.from(e.target.files);
+            const section = document.getElementById('evidencePreviewSection');
+            const gallery = document.getElementById('evidenceGallery');
+            gallery.innerHTML = '';
+
+            if (!files.length) {
+                section.style.display = 'none';
+                return;
+            }
+
+            section.style.display = 'block';
+            files.forEach((file) => {
+                const reader = new FileReader();
+                reader.onload = function (evt) {
+                    const card = document.createElement('div');
+                    card.style.cssText = 'border:1px solid #d1d5db; padding:6px; border-radius:6px; background:#f9fafb; text-align:center;';
+
+                    const img = document.createElement('img');
+                    img.src = evt.target.result;
+                    img.alt = file.name;
+                    img.style.cssText = 'max-width:100%; max-height:180px; object-fit:contain; display:block; margin:0 auto 4px auto; border-radius:4px;';
+
+                    const caption = document.createElement('span');
+                    caption.textContent = file.name;
+                    caption.style.cssText = 'display:block; font-family:-apple-system, sans-serif; font-size:0.65rem; color:#4b5563; word-break:break-all;';
+
+                    card.appendChild(img);
+                    card.appendChild(caption);
+                    gallery.appendChild(card);
+                };
+                reader.readAsDataURL(file);
+            });
+        });
+
+        // Clear all uploaded evidence images
+        function clearEvidenceImages() {
+            document.getElementById('evidenceUpload').value = '';
+            document.getElementById('evidenceGallery').innerHTML = '';
+            document.getElementById('evidencePreviewSection').style.display = 'none';
+        }
+
+        // Quick-set custom stamp paper value
+        function setCustomStamp(val) {
+            const select = document.getElementById('stampPaper');
+            const input = document.getElementById('customStampValue');
+            select.value = 'custom';
+            input.value = val;
+            updatePreview();
+        }
+
+        // Sync inline edits from the Non-Judicial Stamp Paper preview header back to the form
+        function syncInlineStampEdit(text) {
+            const clean = (text || '').replace(/[^\d.]/g, '').trim();
+            const select = document.getElementById('stampPaper');
+            const input = document.getElementById('customStampValue');
+            if (!clean) return;
+            select.value = 'custom';
+            input.value = clean;
+            updatePreview();
+        }
+    </script>
+</body>
+  <hr><address><mark>websitedevelopmentby</mark><b>SourabHalder</b>b></address>
+</html>
 
